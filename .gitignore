@@ -129,4 +129,5 @@ dmypy.json
 .pyre/
 
 # Data
-all_six_datasets
+all_six_datasets/
+test_results/

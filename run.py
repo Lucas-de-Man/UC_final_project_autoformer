@@ -4,7 +4,8 @@ import torch
 from exp.exp_main import Exp_Main
 import random
 import numpy as np
-
+import time
+import pickle
 
 def main():
     fix_seed = 2021
@@ -113,17 +114,32 @@ def main():
                 args.distil,
                 args.des, ii)
 
+            times_taken = {}
+
             exp = Exp(args)  # set experiments
             print('>>>>>>>start training : {}>>>>>>>>>>>>>>>>>>>>>>>>>>'.format(setting))
+            start_time = time.time()
             exp.train(setting)
+            times_taken['train_time'] = time.time() - start_time
+
 
             print('>>>>>>>testing : {}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<'.format(setting))
+            start_time = time.time()
             exp.test(setting)
+            times_taken['test_time'] = time.time() - start_time
 
             if args.do_predict:
                 print('>>>>>>>predicting : {}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<'.format(setting))
+                start_time = time.time()
                 exp.predict(setting, True)
+                times_taken['predict_time'] = time.time() - start_time
 
+            path = 'results'
+            if not os.path.exists(path):
+                os.makedirs(path)
+            with open(f'{path}/times_taken_{setting}.pickle') as f:
+                pickle.dump(times_taken, f)
+            
             torch.cuda.empty_cache()
     else:
         ii = 0
